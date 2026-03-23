@@ -13,6 +13,18 @@ type EbayBrowseSearchResponse = {
   itemSummaries?: EbayBrowseItemSummary[];
 };
 
+type EbayMarketplaceInsightsResponse = {
+  itemSales?: Array<{
+    condition?: string;
+    itemWebUrl?: string;
+    lastSoldDate?: string;
+    price?: {
+      value?: string;
+    };
+    title?: string;
+  }>;
+};
+
 type EbayBrowseItemSummary = {
   title?: string;
   itemWebUrl?: string;
@@ -182,6 +194,52 @@ async function searchBrowseItems(
   return response.data.itemSummaries ?? [];
 }
 
+async function searchMarketplaceInsights(
+  accessToken: string,
+  query: string,
+  options: BrowsePricingOptions,
+): Promise<SoldComp[]> {
+  const filters = [
+    options.condition ? `conditions:{${options.condition}}` : null,
+    options.categoryId ? `categoryIds:{${options.categoryId}}` : null,
+  ]
+    .filter(Boolean)
+    .join(',');
+
+  const response = await axios.get<EbayMarketplaceInsightsResponse>(
+    `${getApiBaseUrl()}/buy/marketplace_insights/v1_beta/item_sales/search`,
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'X-EBAY-C-MARKETPLACE-ID': process.env.EBAY_MARKETPLACE_ID?.trim() || 'EBAY_US',
+      },
+      params: {
+        filter: filters || undefined,
+        limit: options.limit ?? 25,
+        q: query,
+      },
+    },
+  );
+
+  return (response.data.itemSales ?? [])
+    .map((item) => {
+      const price = Number(item.price?.value ?? '');
+
+      if (!item.title || !item.itemWebUrl || Number.isNaN(price)) {
+        return null;
+      }
+
+      return {
+        condition: item.condition ?? 'Unknown',
+        price,
+        soldDate: item.lastSoldDate ?? new Date().toISOString(),
+        title: item.title,
+        url: item.itemWebUrl,
+      } satisfies SoldComp;
+    })
+    .filter((item): item is SoldComp => item !== null);
+}
+
 export async function fetchPricingComps(
   query: string,
   options: BrowsePricingOptions = {},
@@ -196,22 +254,34 @@ export async function fetchPricingComps(
   const pricingQueries = buildPricingQueries(normalizedQuery, options);
 
   try {
-    const allResults = await Promise.all(
-      pricingQueries.map((pricingQuery) => searchBrowseItems(accessToken, pricingQuery, options)),
-    );
+    let comps: SoldComp[] = [];
 
-    const uniqueItems = Array.from(
-      new Map(
-        allResults
-          .flat()
-          .filter((item) => item.itemWebUrl)
-          .map((item) => [item.itemWebUrl as string, item]),
-      ).values(),
-    );
+    try {
+      const insightResults = await Promise.all(
+        pricingQueries.map((pricingQuery) => searchMarketplaceInsights(accessToken, pricingQuery, options)),
+      );
 
-    const comps = uniqueItems
-      .map((item) => toSoldComp(item))
-      .filter((item): item is SoldComp => item !== null);
+      comps = Array.from(
+        new Map(insightResults.flat().map((item) => [item.url, item])).values(),
+      );
+    } catch {
+      const allResults = await Promise.all(
+        pricingQueries.map((pricingQuery) => searchBrowseItems(accessToken, pricingQuery, options)),
+      );
+
+      const uniqueItems = Array.from(
+        new Map(
+          allResults
+            .flat()
+            .filter((item) => item.itemWebUrl)
+            .map((item) => [item.itemWebUrl as string, item]),
+        ).values(),
+      );
+
+      comps = uniqueItems
+        .map((item) => toSoldComp(item))
+        .filter((item): item is SoldComp => item !== null);
+    }
 
     return calculatePricingData(comps);
   } catch (error) {
