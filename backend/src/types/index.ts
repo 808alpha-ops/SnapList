@@ -27,6 +27,25 @@ export interface SoldComp {
   url: string;
 }
 
+export interface SearchCandidate {
+  title: string;
+  price: number | null;
+  condition: string;
+  imageUrl?: string;
+  itemWebUrl: string;
+}
+
+export interface BarcodeEnrichment {
+  title: string;
+  brand?: string;
+  model?: string;
+  category?: string;
+  categoryId?: string;
+  description?: string;
+  features: string[];
+  upc: string;
+}
+
 export interface PricingData {
   suggestedPrice: number;
   medianSoldPrice: number;
@@ -49,6 +68,8 @@ export interface ListingResult {
   title: string;
   price: number;
   listedAt: string;
+  notificationSent?: boolean;
+  notificationError?: string;
 }
 
 export interface HistoryEntry extends ListingResult {

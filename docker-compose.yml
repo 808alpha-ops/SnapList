@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: snaplist-backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+      - path: ./backend/.env.example
+        required: false
+    ports:
+      - '3001:3001'
+    volumes:
+      - ./backend/data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://backend:3001
+    container_name: snaplist-frontend
+    depends_on:
+      - backend
+    ports:
+      - '4173:4173'
+    restart: unless-stopped

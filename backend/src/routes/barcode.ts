@@ -1,9 +1,17 @@
 import { Router } from 'express';
 
+import { lookupUpc } from '../services/upcitemdb';
+
 const router = Router();
 
-router.get('/:upc', (_request, response) => {
-  response.status(501).json({ message: 'Barcode lookup route is scaffolded but not implemented yet.' });
+router.get('/:upc', async (request, response, next) => {
+  try {
+    const enrichment = await lookupUpc(request.params.upc);
+
+    response.json(enrichment);
+  } catch (error) {
+    next(error);
+  }
 });
 
 export default router;

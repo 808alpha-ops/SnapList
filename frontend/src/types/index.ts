@@ -27,6 +27,14 @@ export interface SoldComp {
   url: string;
 }
 
+export interface SearchCandidate {
+  title: string;
+  price: number | null;
+  condition: string;
+  imageUrl?: string;
+  itemWebUrl: string;
+}
+
 export interface PricingData {
   suggestedPrice: number;
   medianSoldPrice: number;
@@ -49,9 +57,28 @@ export interface ListingResult {
   title: string;
   price: number;
   listedAt: string;
+  notificationSent?: boolean;
+  notificationError?: string;
 }
 
 export interface HistoryEntry extends ListingResult {
   id: number;
   thumbnailBase64?: string;
+}
+
+export interface EbayAuthStatus {
+  connected: boolean;
+  expiresAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface ListingDraft {
+  item: IdentifiedItem;
+  priceQuery: string;
+  approvedPrice: number | null;
+  isPriceApproved: boolean;
+}
+
+export interface AiStatus {
+  provider: 'anthropic' | 'openrouter';
 }

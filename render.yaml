@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: snaplist-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 3001
+      - key: FRONTEND_URL
+        sync: false
+      - key: AI_PROVIDER
+        value: anthropic
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: anthropic/claude-3.5-sonnet
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: EBAY_CLIENT_ID
+        sync: false
+      - key: EBAY_CLIENT_SECRET
+        sync: false
+      - key: EBAY_DEV_ID
+        sync: false
+      - key: EBAY_REDIRECT_URI
+        sync: false
+      - key: EBAY_ENVIRONMENT
+        value: PRODUCTION
+      - key: EBAY_MARKETPLACE_ID
+        value: EBAY_US
+      - key: EBAY_CURRENCY
+        value: USD
+      - key: EBAY_MERCHANT_LOCATION_KEY
+        sync: false
+      - key: EBAY_PAYMENT_POLICY_ID
+        sync: false
+      - key: EBAY_FULFILLMENT_POLICY_ID
+        sync: false
+      - key: EBAY_RETURN_POLICY_ID
+        sync: false
+      - key: UPCITEMDB_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NOTIFICATION_EMAIL
+        sync: false

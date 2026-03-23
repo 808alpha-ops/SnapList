@@ -1,0 +1,9 @@
+process.env.AI_PROVIDER = process.env.AI_PROVIDER || 'anthropic';
+process.env.ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || 'test-anthropic-key';
+process.env.EBAY_CLIENT_ID = process.env.EBAY_CLIENT_ID || 'test-ebay-client-id';
+process.env.EBAY_CLIENT_SECRET = process.env.EBAY_CLIENT_SECRET || 'test-ebay-client-secret';
+process.env.EBAY_DEV_ID = process.env.EBAY_DEV_ID || 'test-ebay-dev-id';
+process.env.EBAY_REDIRECT_URI = process.env.EBAY_REDIRECT_URI || 'http://localhost:3001/auth/ebay/callback';
+process.env.NOTIFICATION_EMAIL = process.env.NOTIFICATION_EMAIL || 'snaplist@example.com';
+process.env.RESEND_API_KEY = process.env.RESEND_API_KEY || 'test-resend-key';
+process.env.SESSION_SECRET = process.env.SESSION_SECRET || 'test-session-secret';
